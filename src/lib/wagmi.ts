@@ -9,30 +9,22 @@ import { base, baseSepolia } from "wagmi/chains";
 
 export const appName = "Mushee";
 
-// WalletConnect projectId is required for WalletConnect.
-// For demo builds we provide a harmless fallback, but for real usage
-// set NEXT_PUBLIC_WC_PROJECT_ID in Vercel.
 const projectId = process.env.NEXT_PUBLIC_WC_PROJECT_ID || "demo";
-
 export const chains = [base, baseSepolia] as const;
 
-// IMPORTANT: We intentionally avoid MetaMask SDK connector here.
-// It can pull optional React-Native deps during bundling and break CI.
 const connectors = connectorsForWallets(
   [
     {
       groupName: "Wallets",
+      // ✅ IMPORTANT: return wallet objects via functions (CreateWalletFn)
       wallets: [
-        injectedWallet({ chains }),
-        coinbaseWallet({ appName, chains }),
-        walletConnectWallet({ projectId, chains }),
+        (params) => injectedWallet({ ...params, chains }),
+        (params) => coinbaseWallet({ ...params, appName, chains }),
+        (params) => walletConnectWallet({ ...params, projectId, chains }),
       ],
     },
   ],
-  {
-    appName,
-    projectId,
-  }
+  { appName, projectId }
 );
 
 export const wagmiConfig = createConfig({
