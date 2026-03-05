@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg0: 246 248 255; /* cream */
+  --bg1: 238 243 255;
+  --card: 255 255 255;
+  --ink: 9 20 40;
+  --muted: 77 95 130;
+  --ring: 47 111 255;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  color: rgb(var(--ink));
+  background:
+    radial-gradient(900px 600px at 10% 10%, rgba(47,111,255,0.12), transparent 55%),
+    radial-gradient(900px 600px at 90% 15%, rgba(31,85,238,0.10), transparent 60%),
+    radial-gradient(800px 550px at 60% 90%, rgba(199,216,255,0.45), transparent 60%),
+    rgb(var(--bg0));
+}
+
+/* Smooth glass card */
+.glass {
+  background: rgba(255,255,255,0.65);
+  border: 1px solid rgba(31, 85, 238, 0.12);
+  box-shadow: 0 10px 30px rgba(15, 55, 120, 0.10);
+  backdrop-filter: blur(18px);
+}
+
+/* Subtle grid */
+.gridbg {
+  background-image:
+    linear-gradient(rgba(31,85,238,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31,85,238,0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Nice scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(31, 85, 238, 0.18);
+  border-radius: 999px;
+  border: 2px solid rgba(255,255,255,0.6);
+}
+::-webkit-scrollbar-track { background: rgba(255,255,255,0.2); }
