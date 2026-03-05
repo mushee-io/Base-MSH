@@ -29,18 +29,26 @@ export default function AgentsPage() {
   const [agent, setAgent] = React.useState<Agent | null>(null);
   const [name, setName] = React.useState("Mushee Agent");
   const [personality, setPersonality] = React.useState(personalities[0]);
-  const [taskId, setTaskId] = React.useState(DEMO_AGENT_TASKS[0].id);
+
+  // ✅ FIX: ensure taskId is typed as string (prevents SetStateAction<"scan"> issue)
+  const [taskId, setTaskId] = React.useState<string>(DEMO_AGENT_TASKS[0]?.id ?? "scan");
+
   const [running, setRunning] = React.useState(false);
   const [step, setStep] = React.useState(0);
   const [lastReward, setLastReward] = React.useState<string | null>(null);
 
-  const task = DEMO_AGENT_TASKS.find((t) => t.id === taskId)!;
+  const task = React.useMemo(
+    () => DEMO_AGENT_TASKS.find((t) => t.id === taskId) ?? DEMO_AGENT_TASKS[0],
+    [taskId]
+  );
 
   const createAgent = () => {
     const a: Agent = { name: name.trim() || "Mushee Agent", personality, createdAt: Date.now() };
     setAgent(a);
+
     const addr = isConnected ? address : addAddress();
     const tx = addTx();
+
     addActivity({
       type: "system",
       title: "Agent created",
@@ -51,7 +59,8 @@ export default function AgentsPage() {
   };
 
   const run = async () => {
-    if (!agent) return;
+    if (!agent || !task) return;
+
     setRunning(true);
     setStep(0);
     setLastReward(null);
@@ -92,13 +101,24 @@ export default function AgentsPage() {
     addActivity({
       type: "agent_run",
       title: "Task completed",
-      detail: `Reward earned: ${task.reward} (demo)` ,
+      detail: `Reward earned: ${task.reward} (demo)`,
       address: addr,
       txHash: tx,
     });
 
     setRunning(false);
   };
+
+  if (!task) {
+    return (
+      <div className="grid gap-4">
+        <Card>
+          <Title>Agent Builder</Title>
+          <Subtle className="mt-2">No tasks found. Add tasks in DEMO_AGENT_TASKS.</Subtle>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-4">
@@ -209,11 +229,7 @@ export default function AgentsPage() {
               )}
             </div>
 
-            {!agent && (
-              <div className="text-sm text-slate-600">
-                Create an agent first — then run tasks.
-              </div>
-            )}
+            {!agent && <div className="text-sm text-slate-600">Create an agent first — then run tasks.</div>}
           </div>
         </Card>
       </div>
